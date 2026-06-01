@@ -37,8 +37,8 @@ This document is the supreme law of the system. Any code, signal, or decision th
 - **R-R3**: **Max 3 trades per day**.
 - **R-R4**: **Max 1 open position at a time** (no pyramiding, no hedging — Apex prohibits hedging).
 - **R-R5**: Every trade MUST have a **hard stop loss** attached at order entry (bracket OCO). No naked positions.
-- **R-R6**: Per-trade max risk: **$80** (= 1 MNQ × 40 ticks × $0.50/tick = $20 max stop on 1 contract, OR 16 ticks on 2 contracts).
-- **R-R7**: Once **profit target $3,000 reached**, **STOP TRADING IMMEDIATELY** for remainder of eval. Do NOT trade "for fun."
+- **R-R6**: Per-trade max risk: **$120** (= 1 MNQ × 60 ticks × $0.50/tick, OR 2 MNQ × 30 ticks). ~2.4% of account, ~6% of DD buffer.
+- **R-R7**: Once **profit target $3,000 reached**, **HARD STOP** — system locks all trading for the remainder of the evaluation. No exceptions, no "one more trade." Eval is complete; wait for PA activation.
 
 ### 2.4 Compliance Rules (Apex policy)
 - **R-C1**: **NO full automation.** Every entry signal requires **human click-to-confirm** via the UI panel within a 30-second window, else signal expires.
