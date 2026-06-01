@@ -9,13 +9,16 @@ This document is the supreme law of the system. Any code, signal, or decision th
 
 | Key | Value | Source / Notes |
 |---|---|---|
-| `ACCOUNT_SIZE` | 50_000 | $50K Apex Eval |
+| `ACCOUNT_SIZE` | 50_000 | $50K Apex Eval "50k Tradovate EOD Trail" |
+| `ACCOUNT_NUMBER` | APEX-600014-01 | Confirmed from member dashboard |
+| `EVAL_PRODUCT` | 50k Tradovate EOD Trail | EOD-trailing DD (NOT intraday) |
 | `PROFIT_TARGET` | 3_000 | Closing balance ≥ 53,000 |
-| `TRAILING_DD` | 2_000 | Intraday trailing on unrealized peak (until threshold locks at +$100 on PA only) |
+| `TRAILING_DD` | 2_000 | **END-OF-DAY trailing DD** — only checks at session close |
+| `TRAILING_DD_MODE` | "eod" | EOD-only (intraday spikes don't matter for DD) |
 | `MAX_CONTRACTS_ALLOWED` | 10 (MNQ micros) | Per Apex tier table |
 | `MAX_CONTRACTS_USED` | **2** | Self-imposed: start with 1, escalate to 2 only after 5 winning days |
 | `MIN_TRADING_DAYS` | 1 | Eval has no minimum, but we plan for 7+ days |
-| `EVAL_WINDOW_DAYS` | 30 | Calendar days from first trade |
+| `EVAL_EXPIRES` | 2026-06-22 | From dashboard screenshot |
 
 ---
 

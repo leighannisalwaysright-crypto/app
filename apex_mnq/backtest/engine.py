@@ -95,11 +95,17 @@ class BacktestResult:
 
 @dataclass
 class ApexAccount:
-    """Live state tracker honoring trailing DD + profit target."""
+    """Live state tracker honoring trailing DD + profit target.
+
+    Supports two DD modes:
+      * mode='intraday' — trailing DD on peak intraday unrealized equity (older Apex)
+      * mode='eod'      — trailing DD on END-OF-DAY closing equity only
+                          (current Apex "EOD Trail" plans — much more forgiving)
+    """
     profit_target: float = DEFAULT_PROFIT_TARGET
     trailing_dd: float = DEFAULT_TRAILING_DD
     realized: float = 0.0
-    peak_equity: float = 0.0
+    peak_equity: float = 0.0          # for intraday mode: peak unrealized; for eod: peak EOD close
     busted: bool = False
     bust_ts: Optional[datetime] = None
     hit_target: bool = False
@@ -111,20 +117,48 @@ class ApexAccount:
     locked_today: bool = False
     trades_today: int = 0
     consecutive_losses: int = 0
+    # NEW: DD mode
+    mode: str = "eod"                  # 'eod' (default — Apex EOD Trail) or 'intraday'
+    eod_peak_balance: float = 0.0     # tracked at session close only
+    last_seen_day: Optional[object] = None
 
     def update_equity(self, unrealized: float, ts: datetime) -> None:
         if self.busted or self.hit_target:
             return
         equity = self.realized + unrealized
-        if equity > self.peak_equity:
-            self.peak_equity = equity
-        dd_line = self.peak_equity - self.trailing_dd
-        if equity <= dd_line:
-            self.busted = True
-            self.bust_ts = ts
+
+        if self.mode == "intraday":
+            # Old behavior: trail on intraday peak
+            if equity > self.peak_equity:
+                self.peak_equity = equity
+            dd_line = self.peak_equity - self.trailing_dd
+            if equity <= dd_line:
+                self.busted = True
+                self.bust_ts = ts
+        else:
+            # EOD mode: trail only on prior EOD peak. Intraday equity doesn't update peak.
+            # Bust only triggers at session close (handled in on_session_close).
+            pass
+
         if self.realized >= self.profit_target:
             self.hit_target = True
             self.hit_target_ts = ts
+
+    def on_session_close(self, day, eod_realized: float, ts: datetime) -> None:
+        """Called once per trading-day close. Updates EOD peak and checks DD bust."""
+        if self.busted or self.hit_target:
+            return
+        if self.mode != "eod":
+            return
+        # EOD balance after the day's realized P&L
+        eod_balance = eod_realized
+        if eod_balance > self.eod_peak_balance:
+            self.eod_peak_balance = eod_balance
+            self.peak_equity = eod_balance   # mirror for stats
+        dd_line = self.eod_peak_balance - self.trailing_dd
+        if eod_balance <= dd_line:
+            self.busted = True
+            self.bust_ts = ts
 
     def book_trade(self, net_pnl: float, ts: datetime, day) -> None:
         if self.current_day != day:
@@ -193,6 +227,7 @@ def run_backtest(
     et_col = bars["ts_utc"].dt.tz_convert("America/New_York")
     day_col = et_col.dt.date
     mod_col = et_col.dt.hour * 60 + et_col.dt.minute
+    last_day = None
 
     for i in range(len(bars)):
         if acct.busted or acct.hit_target:
@@ -200,6 +235,15 @@ def run_backtest(
         bar = bars.iloc[i]
         day = day_col.iloc[i]
         mod = int(mod_col.iloc[i])
+
+        # Detect day boundary → call on_session_close on prior day
+        if last_day is not None and day != last_day:
+            acct.on_session_close(last_day, acct.realized, bar["ts_utc"].to_pydatetime())
+            if acct.busted:
+                result.dd_breached = True
+                result.dd_breach_ts = acct.bust_ts
+                break
+        last_day = day
 
         # 1. Process pending entry from prior bar's signal
         if pending_entry is not None and pos_side is None and acct.can_trade(day):
