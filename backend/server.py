@@ -37,7 +37,7 @@ from pydantic import BaseModel
 load_dotenv(Path(__file__).parent / ".env")
 
 from apex_mnq.live import LiveEngine, ReplayDriver
-from apex_mnq.llm import LLMTradeFilterV2, build_default_composite
+from apex_mnq.llm import LLMTradeFilterV2, build_default_composite, journal_analyst
 from apex_mnq.risk import RiskGovernor
 from apex_mnq.execution import PaperBroker
 
@@ -216,6 +216,42 @@ async def panic():
     if not state.engine:
         raise HTTPException(503, "engine not ready")
     return state.engine.panic_flatten()
+
+
+@api.post("/journal/generate")
+async def journal_generate(day: str = ""):
+    """Generate (or regenerate) an EOD coaching review for a given day.
+
+    If 'day' is empty, uses the last bar's day from the engine.
+    """
+    if not state.engine:
+        raise HTTPException(503, "engine not ready")
+    target_day = day or (state.engine.last_bar_ts and
+                         state.engine.last_bar_ts.astimezone().date().isoformat())
+    if not target_day:
+        return {"error": "no_day_available"}
+
+    # Filter trades + signals to this day
+    trades = [t for t in state.engine.trade_log
+              if t.get("ts", "").startswith(target_day)]
+    signals = [s for s in state.engine.signal_log
+               if s.get("ts", "").startswith(target_day)]
+    gov_state = state.engine.governor.snapshot()
+    fstats = state.engine.filter.summary() if state.engine.filter else {}
+    review = await journal_analyst.generate_and_save(target_day, trades, signals, gov_state, fstats)
+    return {"day": target_day, "review": review, "trades": len(trades), "signals": len(signals)}
+
+
+@api.get("/journal/latest")
+async def journal_latest():
+    txt = journal_analyst.load_latest()
+    return {"review": txt}
+
+
+@api.get("/journal/day/{day}")
+async def journal_day(day: str):
+    txt = journal_analyst.load_for_day(day)
+    return {"day": day, "review": txt}
 
 
 # Mount

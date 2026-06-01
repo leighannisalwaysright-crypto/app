@@ -265,6 +265,23 @@ const FilterStats = ({ stats }) => {
   );
 };
 
+// ─────────────────────────── EOD Journal Analyst ──────────────────────────
+const JournalPanel = ({ review, onGenerate, generating }) => (
+  <Panel title="EOD JOURNAL (CLAUDE)" icon={<Activity size={14} />} actions={
+    <button onClick={onGenerate} disabled={generating} data-testid="journal-generate-btn"
+            className="bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white px-2 py-1 text-[10px] font-mono uppercase">
+      {generating ? "Generating…" : "Generate"}
+    </button>
+  } testId="journal-analyst-panel">
+    {!review && <Empty>No review yet. Click GENERATE to ask Claude.</Empty>}
+    {review && (
+      <pre className="text-[11px] font-mono text-zinc-300 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto" data-testid="journal-content">
+        {review}
+      </pre>
+    )}
+  </Panel>
+);
+
 // ─────────────────────────── Generic UI Atoms ──────────────────────────
 const Panel = ({ title, icon, children, actions, testId }) => (
   <div className="border border-zinc-800 bg-zinc-900" data-testid={testId}>
@@ -298,6 +315,8 @@ function App() {
   const [signals, setSignals] = useState([]);
   const [compliance, setCompliance] = useState(null);
   const [trades, setTrades] = useState([]);
+  const [journal, setJournal] = useState(null);
+  const [genJournal, setGenJournal] = useState(false);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -316,6 +335,7 @@ function App() {
 
   useEffect(() => {
     axios.get(`${API}/compliance`).then((r) => setCompliance(r.data)).catch(() => {});
+    axios.get(`${API}/journal/latest`).then((r) => setJournal(r.data.review)).catch(() => {});
     fetchAll();
     const id = setInterval(fetchAll, 2000);
     return () => clearInterval(id);
@@ -330,6 +350,17 @@ function App() {
   };
   const handleReplayStart = async (cfg) => { await axios.post(`${API}/replay/start`, cfg); fetchAll(); };
   const handleReplayStop = async () => { await axios.post(`${API}/replay/stop`); fetchAll(); };
+  const handleGenerateJournal = async () => {
+    setGenJournal(true);
+    try {
+      const r = await axios.post(`${API}/journal/generate`);
+      setJournal(r.data.review || "(empty)");
+    } catch (e) {
+      setJournal("Error: " + (e?.response?.data?.error || e.message));
+    } finally {
+      setGenJournal(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-black text-zinc-200 font-sans" data-testid="app-root">
@@ -348,6 +379,7 @@ function App() {
         <div className="col-span-3 space-y-3">
           <ReplayControls progress={snapshot?.replay} onStart={handleReplayStart} onStop={handleReplayStop} />
           <FilterStats stats={snapshot?.filter_stats} />
+          <JournalPanel review={journal} onGenerate={handleGenerateJournal} generating={genJournal} />
           {snapshot?.governor?.profit_target_hit && (
             <div className="border-2 border-emerald-500 bg-emerald-950/40 p-3 text-emerald-300 font-mono text-xs flex items-start gap-2" data-testid="target-hit-banner">
               <CheckCircle2 size={20} />
