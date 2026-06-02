@@ -6,11 +6,12 @@ from .composite_filter import (
 )
 from .context_builder import SYSTEM_PROMPT, build_user_prompt
 from . import journal_analyst
+from . import pattern_aggregator
 
 __all__ = [
     "ask_claude", "ask_claude_sync", "get_stats", "reset_stats",
     "LLMTradeFilter", "LLMFilterDecision",
     "LLMTradeFilterV2", "CompositeStrategy", "build_default_composite",
     "SYSTEM_PROMPT", "build_user_prompt",
-    "journal_analyst",
+    "journal_analyst", "pattern_aggregator",
 ]

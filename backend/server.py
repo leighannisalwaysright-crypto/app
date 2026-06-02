@@ -36,8 +36,8 @@ from pydantic import BaseModel
 
 load_dotenv(Path(__file__).parent / ".env")
 
-from apex_mnq.live import LiveEngine, ReplayDriver
-from apex_mnq.llm import LLMTradeFilterV2, build_default_composite, journal_analyst
+from apex_mnq.live import LiveEngine, ReplayDriver, CampaignRunner
+from apex_mnq.llm import LLMTradeFilterV2, build_default_composite, journal_analyst, pattern_aggregator
 from apex_mnq.risk import RiskGovernor
 from apex_mnq.execution import PaperBroker
 
@@ -48,6 +48,7 @@ logger = logging.getLogger(__name__)
 class AppState:
     engine: LiveEngine = None
     replay: ReplayDriver = None
+    campaign: CampaignRunner = None
     last_started: dict = {}
 
 
@@ -103,6 +104,12 @@ class ReplayStartReq(BaseModel):
     end: str = "2024-09-10"
     speed: float = 120.0
     auto_confirm: bool = True
+
+
+class CampaignStartReq(BaseModel):
+    start: str = "2025-12-01"
+    end: str = "2025-12-31"
+    min_confidence: float = 0.7
 
 
 # ─────────────────────────── Endpoints ──────────────────────────────
@@ -252,6 +259,64 @@ async def journal_latest():
 async def journal_day(day: str):
     txt = journal_analyst.load_for_day(day)
     return {"day": day, "review": txt}
+
+
+# ─────────────────────────── Campaign endpoints ──────────────────────────
+@api.post("/campaign/start")
+async def campaign_start(req: CampaignStartReq):
+    if state.campaign and state.campaign.status == "running":
+        return {"error": "campaign already running", "progress": state.campaign.progress()}
+    state.campaign = CampaignRunner(
+        start=req.start, end=req.end, min_confidence=req.min_confidence,
+    )
+    # Replace the dashboard engine pointer so the UI reflects campaign state
+    state.engine = state.campaign.engine
+    state.campaign.start_background()
+    return {"ok": True, "progress": state.campaign.progress()}
+
+
+@api.post("/campaign/stop")
+async def campaign_stop():
+    if not state.campaign:
+        return {"error": "no campaign"}
+    state.campaign.stop()
+    return {"ok": True}
+
+
+@api.get("/campaign/progress")
+async def campaign_progress():
+    if not state.campaign:
+        return {"status": "none"}
+    p = state.campaign.progress()
+    p["days_detail"] = [
+        {
+            "day": d.day, "trades": d.trades, "signals_seen": d.signals_seen,
+            "daily_pnl": d.daily_pnl, "cum_pnl": d.cum_pnl,
+            "win_rate": d.win_rate, "dd_headroom": d.dd_headroom,
+        }
+        for d in state.campaign.days_completed
+    ]
+    return p
+
+
+@api.get("/campaign/report")
+async def campaign_report():
+    if not state.campaign or not state.campaign.final_report:
+        return {"report": None}
+    return {"report": state.campaign.final_report, "outcome": state.campaign.apex_outcome}
+
+
+# ─────────────────────────── Pattern aggregator ──────────────────────────
+@api.post("/patterns/aggregate")
+async def patterns_aggregate():
+    out = await pattern_aggregator.aggregate_patterns()
+    return out
+
+
+@api.get("/patterns/latest")
+async def patterns_latest():
+    out = pattern_aggregator.load_latest_patterns()
+    return out or {"patterns": [], "meta_observation": "not aggregated yet"}
 
 
 # Mount

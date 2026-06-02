@@ -1,0 +1,147 @@
+{
+  "start": "2025-12-01",
+  "end": "2025-12-19",
+  "outcome": "timeout",
+  "days": [
+    {
+      "day": "2025-12-01",
+      "trades": 0,
+      "signals_seen": 0,
+      "daily_pnl": 0.0,
+      "cum_pnl": 0.0,
+      "eod_peak": 0.0,
+      "dd_headroom": 2000.0,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-02",
+      "trades": 1,
+      "signals_seen": 1,
+      "daily_pnl": 43.52,
+      "cum_pnl": 43.52,
+      "eod_peak": 43.52,
+      "dd_headroom": 2000.0,
+      "win_rate": 1.0
+    },
+    {
+      "day": "2025-12-03",
+      "trades": 2,
+      "signals_seen": 2,
+      "daily_pnl": -74.96,
+      "cum_pnl": -31.44,
+      "eod_peak": 43.52,
+      "dd_headroom": 1925.04,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-04",
+      "trades": 2,
+      "signals_seen": 2,
+      "daily_pnl": -104.96,
+      "cum_pnl": -136.4,
+      "eod_peak": 43.52,
+      "dd_headroom": 1820.08,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-05",
+      "trades": 0,
+      "signals_seen": 0,
+      "daily_pnl": 0.0,
+      "cum_pnl": -136.4,
+      "eod_peak": 43.52,
+      "dd_headroom": 1820.08,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-08",
+      "trades": 2,
+      "signals_seen": 2,
+      "daily_pnl": -74.96,
+      "cum_pnl": -211.36,
+      "eod_peak": 43.52,
+      "dd_headroom": 1745.12,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-09",
+      "trades": 1,
+      "signals_seen": 1,
+      "daily_pnl": -42.48,
+      "cum_pnl": -253.84,
+      "eod_peak": 43.52,
+      "dd_headroom": 1702.64,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-10",
+      "trades": 1,
+      "signals_seen": 1,
+      "daily_pnl": -32.48,
+      "cum_pnl": -286.32,
+      "eod_peak": 43.52,
+      "dd_headroom": 1670.16,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-11",
+      "trades": 1,
+      "signals_seen": 1,
+      "daily_pnl": 43.52,
+      "cum_pnl": -242.8,
+      "eod_peak": 43.52,
+      "dd_headroom": 1713.68,
+      "win_rate": 1.0
+    },
+    {
+      "day": "2025-12-12",
+      "trades": 0,
+      "signals_seen": 0,
+      "daily_pnl": 0.0,
+      "cum_pnl": -242.8,
+      "eod_peak": 43.52,
+      "dd_headroom": 1713.68,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-15",
+      "trades": 3,
+      "signals_seen": 3,
+      "daily_pnl": 203.56,
+      "cum_pnl": -39.24,
+      "eod_peak": 43.52,
+      "dd_headroom": 1917.24,
+      "win_rate": 0.6666666666666666
+    },
+    {
+      "day": "2025-12-16",
+      "trades": 0,
+      "signals_seen": 0,
+      "daily_pnl": 0.0,
+      "cum_pnl": -39.24,
+      "eod_peak": 43.52,
+      "dd_headroom": 1917.24,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-17",
+      "trades": 2,
+      "signals_seen": 2,
+      "daily_pnl": -74.96,
+      "cum_pnl": -114.2,
+      "eod_peak": 43.52,
+      "dd_headroom": 1842.28,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2025-12-18",
+      "trades": 0,
+      "signals_seen": 0,
+      "daily_pnl": 0.0,
+      "cum_pnl": -114.2,
+      "eod_peak": 43.52,
+      "dd_headroom": 1842.28,
+      "win_rate": 0.0
+    }
+  ]
+}

@@ -265,6 +265,108 @@ const FilterStats = ({ stats }) => {
   );
 };
 
+// ─────────────────────────── Campaign Panel ──────────────────────────
+const CampaignPanel = ({ progress, onStart, onStop, onReport, onAggregate, patterns }) => {
+  const [start, setStart] = useState("2025-12-01");
+  const [end, setEnd] = useState("2025-12-31");
+  const [minConf, setMinConf] = useState(0.7);
+  const days = progress?.days_detail || [];
+  const outcomeColor = {
+    pass: "text-emerald-400", bust: "text-red-400",
+    timeout: "text-amber-400", pending: "text-zinc-400",
+  }[progress?.apex_outcome || "pending"];
+  return (
+    <Panel title="CAMPAIGN (STEP 8 PAPER TRADE)" icon={<Target size={14} />} testId="campaign-panel" actions={
+      <span className={cls("text-[10px] uppercase font-mono", outcomeColor)}>
+        {progress?.apex_outcome ? progress.apex_outcome : "—"}
+      </span>
+    }>
+      <div className="space-y-2 text-xs font-mono">
+        <div className="grid grid-cols-3 gap-2">
+          <label className="text-zinc-500 text-[10px]">START
+            <input value={start} onChange={(e) => setStart(e.target.value)} data-testid="campaign-start-input"
+                   className="w-full mt-0.5 bg-zinc-950 border border-zinc-700 px-1 py-0.5 text-zinc-200" />
+          </label>
+          <label className="text-zinc-500 text-[10px]">END
+            <input value={end} onChange={(e) => setEnd(e.target.value)} data-testid="campaign-end-input"
+                   className="w-full mt-0.5 bg-zinc-950 border border-zinc-700 px-1 py-0.5 text-zinc-200" />
+          </label>
+          <label className="text-zinc-500 text-[10px]">MIN CONF
+            <input type="number" step="0.05" value={minConf} onChange={(e) => setMinConf(+e.target.value)} data-testid="campaign-conf-input"
+                   className="w-full mt-0.5 bg-zinc-950 border border-zinc-700 px-1 py-0.5 text-zinc-200" />
+          </label>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => onStart({ start, end, min_confidence: +minConf })} data-testid="campaign-start-btn"
+                  className="flex-1 bg-amber-700 hover:bg-amber-600 text-white px-2 py-1 uppercase">Start Campaign</button>
+          <button onClick={onStop} data-testid="campaign-stop-btn"
+                  className="bg-zinc-700 hover:bg-zinc-600 text-zinc-200 px-2 py-1 uppercase">Stop</button>
+        </div>
+        <div className="flex items-center justify-between text-[11px] mt-2 px-1">
+          <span className="text-zinc-500">Status</span>
+          <span className={cls(
+            progress?.status === "running" ? "text-emerald-400 animate-pulse" :
+            progress?.status === "complete" ? "text-zinc-300" : "text-amber-400"
+          )}>{progress?.status?.toUpperCase() || "—"}</span>
+        </div>
+        <div className="flex items-center justify-between text-[11px] px-1">
+          <span className="text-zinc-500">Days run</span>
+          <span className="text-zinc-300">{progress?.days_completed || 0}</span>
+        </div>
+        <div className="flex items-center justify-between text-[11px] px-1">
+          <span className="text-zinc-500">Cumulative P&L</span>
+          <span className={cls((progress?.cum_pnl || 0) >= 0 ? "text-emerald-400" : "text-red-400", "font-bold")}>
+            {fmt$(progress?.cum_pnl)}
+          </span>
+        </div>
+        {days.length > 0 && (
+          <div className="mt-2">
+            <div className="text-[10px] text-zinc-500 uppercase mb-1">Day P&L sparkline</div>
+            <div className="flex items-end gap-0.5 h-8">
+              {days.map((d) => {
+                const max = Math.max(...days.map(x => Math.abs(x.daily_pnl) || 1));
+                const h = Math.min(100, Math.abs(d.daily_pnl) / max * 100);
+                return (
+                  <div key={d.day} className="flex-1 flex flex-col-reverse" title={`${d.day}: ${fmt$(d.daily_pnl)}`}>
+                    <div className={cls(d.daily_pnl >= 0 ? "bg-emerald-500" : "bg-red-500", "rounded-sm")}
+                         style={{ height: `${h}%` }} />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        <div className="flex gap-2 mt-2">
+          <button onClick={onReport} data-testid="campaign-report-btn"
+                  className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-2 py-1 uppercase text-[10px]">
+            View Report
+          </button>
+          <button onClick={onAggregate} data-testid="patterns-aggregate-btn"
+                  className="flex-1 bg-blue-800 hover:bg-blue-700 text-zinc-200 px-2 py-1 uppercase text-[10px]">
+            Aggregate Patterns
+          </button>
+        </div>
+        {patterns?.patterns?.length > 0 && (
+          <div className="mt-2 border-t border-zinc-800 pt-2">
+            <div className="text-[10px] text-zinc-500 uppercase mb-1">Top patterns ({patterns.patterns.length})</div>
+            {patterns.patterns.slice(0, 3).map((p, i) => (
+              <div key={i} className="text-[11px] mb-1" data-testid={`pattern-${i}`}>
+                <span className="text-amber-400">{p.title}</span>
+                <span className="text-zinc-500"> ×{p.frequency} · </span>
+                <span className={cls(
+                  p.impact === "high" ? "text-emerald-400" :
+                  p.impact === "medium" ? "text-amber-400" : "text-zinc-400"
+                )}>{p.impact}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Panel>
+  );
+};
+
+
 // ─────────────────────────── EOD Journal Analyst ──────────────────────────
 const JournalPanel = ({ review, onGenerate, generating }) => (
   <Panel title="EOD JOURNAL (CLAUDE)" icon={<Activity size={14} />} actions={
@@ -320,22 +422,23 @@ function App() {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [s, sig, tr] = await Promise.all([
+      const [s, sig, tr, camp] = await Promise.all([
         axios.get(`${API}/snapshot`),
         axios.get(`${API}/signals?limit=40`),
         axios.get(`${API}/trades?limit=80`),
+        axios.get(`${API}/campaign/progress`),
       ]);
       setSnapshot(s.data);
       setSignals(sig.data.signals || []);
       setTrades(tr.data.trades || []);
-    } catch (e) {
-      // server may still be starting
-    }
+      setCampaign(camp.data);
+    } catch (e) { /* server still starting */ }
   }, []);
 
   useEffect(() => {
     axios.get(`${API}/compliance`).then((r) => setCompliance(r.data)).catch(() => {});
     axios.get(`${API}/journal/latest`).then((r) => setJournal(r.data.review)).catch(() => {});
+    axios.get(`${API}/patterns/latest`).then((r) => setPatterns(r.data)).catch(() => {});
     fetchAll();
     const id = setInterval(fetchAll, 2000);
     return () => clearInterval(id);
@@ -361,6 +464,16 @@ function App() {
       setGenJournal(false);
     }
   };
+  const handleCampaignStart = async (cfg) => { await axios.post(`${API}/campaign/start`, cfg); fetchAll(); };
+  const handleCampaignStop = async () => { await axios.post(`${API}/campaign/stop`); fetchAll(); };
+  const handleCampaignReport = async () => {
+    const r = await axios.get(`${API}/campaign/report`);
+    setReportModal(r.data.report || "(no report yet)");
+  };
+  const handleAggregatePatterns = async () => {
+    const r = await axios.post(`${API}/patterns/aggregate`);
+    setPatterns(r.data);
+  };
 
   return (
     <div className="min-h-screen bg-black text-zinc-200 font-sans" data-testid="app-root">
@@ -377,6 +490,7 @@ function App() {
           <TradeJournal trades={trades} />
         </div>
         <div className="col-span-3 space-y-3">
+          <CampaignPanel progress={campaign} onStart={handleCampaignStart} onStop={handleCampaignStop} onReport={handleCampaignReport} onAggregate={handleAggregatePatterns} patterns={patterns} />
           <ReplayControls progress={snapshot?.replay} onStart={handleReplayStart} onStop={handleReplayStop} />
           <FilterStats stats={snapshot?.filter_stats} />
           <JournalPanel review={journal} onGenerate={handleGenerateJournal} generating={genJournal} />
@@ -405,6 +519,19 @@ function App() {
         <span>apex-mnq-bot · paper-replay mode · last update {snapshot?.last_bar_ts || "—"}</span>
         <span>R: {fmt$(snapshot?.governor?.realized_pnl)} · Trades: {snapshot?.governor?.trades_today || 0}</span>
       </div>
+
+      {reportModal && (
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4" onClick={() => setReportModal(null)} data-testid="report-modal">
+          <div className="bg-zinc-900 border border-zinc-700 max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-4 border-b border-zinc-800 pb-2">
+              <h2 className="text-lg font-bold text-amber-400 font-mono">CAMPAIGN REPORT</h2>
+              <button onClick={() => setReportModal(null)} data-testid="close-report-btn"
+                      className="text-zinc-400 hover:text-white text-xl">×</button>
+            </div>
+            <pre className="text-xs font-mono text-zinc-200 whitespace-pre-wrap">{reportModal}</pre>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

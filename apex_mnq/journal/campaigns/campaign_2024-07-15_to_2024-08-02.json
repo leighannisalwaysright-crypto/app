@@ -1,0 +1,27 @@
+{
+  "start": "2024-07-15",
+  "end": "2024-08-02",
+  "outcome": "bust",
+  "days": [
+    {
+      "day": "2024-07-15",
+      "trades": 2,
+      "signals_seen": 2,
+      "daily_pnl": -74.96,
+      "cum_pnl": -74.96,
+      "eod_peak": 0.0,
+      "dd_headroom": 1925.04,
+      "win_rate": 0.0
+    },
+    {
+      "day": "2024-07-16",
+      "trades": 3,
+      "signals_seen": 3,
+      "daily_pnl": -171.44,
+      "cum_pnl": -246.4,
+      "eod_peak": 0.0,
+      "dd_headroom": 1753.6,
+      "win_rate": 0.0
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "patterns": [
+    {
+      "title": "Lower LLM confidence threshold to increase trade frequency",
+      "frequency": 12,
+      "implementation": "Set LLM approval threshold to 55-60% (down from current conservative level). Add override: during eval phase, default to TAKE unless LLM confidence <50% or sees clear structural trap. Modify llm_filter.py: MIN_CONFIDENCE = 0.55, add eval_mode_bias = True flag that inverts decision logic to bias-for-execution.",
+      "impact": "high"
+    },
+    {
+      "title": "Diagnose and fix governor execution pipeline blocking",
+      "frequency": 11,
+      "implementation": "Add detailed logging in governor.py between LLM approval and order submission: log timestamp, rejection_reason, rule_violated, delta_to_threshold for every approved signal that doesn't fill. Create execution_audit.json capturing llm_approved \u2192 governor_passed \u2192 order_submitted \u2192 filled states. If position_sizing returns 0, bypass on 2c signals when DD < $200.",
+      "impact": "high"
+    },
+    {
+      "title": "Delay ORB entries until after initial volatility",
+      "frequency": 8,
+      "implementation": "Add time filter to orb_15m.py: MIN_TIME_SINCE_OPEN = 20-45 minutes (test both thresholds). Block all ORB signals before 9:50 AM CT (10:50 ET on non-DST). On Thursdays specifically, extend to 10:15 AM ET minimum. Add session_time_eligible() check before LLM evaluation.",
+      "impact": "high"
+    },
+    {
+      "title": "Require momentum confirmation before ORB and IB breaks",
+      "frequency": 7,
+      "implementation": "In orb_15m.py and ib_break.py: After range break detected, wait for pullback of 5+ points, then enter on resumption (5m EMA crossover in break direction). Add BREAKOUT_CONFIRMATION_BARS = 2 (must hold break for 2 bars). Require 5m EMA(20) sloping in entry direction + price on correct side of VWAP matching bias.",
+      "impact": "medium"
+    },
+    {
+      "title": "Add directional bias and trend alignment filters",
+      "frequency": 9,
+      "implementation": "Create trend_context.py module: check ES/NQ correlation, overnight inventory direction, and VWAP positioning. Block counter-trend entries in first 90min if: (1) overnight range direction contradicts entry, (2) SPY green while attempting NQ short, or (3) price within 5 pts of VWAP on wrong side. For continuation strategies, require price < VWAP-5 for shorts, > VWAP+5 for longs.",
+      "impact": "high"
+    }
+  ],
+  "meta_observation": "The core failure mode is over-filtering (LLM too conservative + governor blocking approved signals) creating sub-1 trade/day execution while legitimate setups in the 9:45-10:30 window get stopped out by premature ORB entries before volatility settles.",
+  "source_days": [
+    "daily_2024-02-01",
+    "daily_2024-02-02",
+    "daily_2024-02-05",
+    "daily_2024-02-06",
+    "daily_2024-02-07",
+    "daily_2024-02-08",
+    "daily_2024-02-09",
+    "daily_2024-02-12",
+    "daily_2024-02-13",
+    "daily_2024-02-14",
+    "daily_2024-02-15",
+    "daily_2024-02-16",
+    "daily_2024-02-19",
+    "daily_2024-07-15",
+    "daily_2024-07-16",
+    "daily_2024-09-03",
+    "daily_2025-04-01",
+    "daily_2025-04-02",
+    "daily_2025-04-03",
+    "daily_2025-04-04",
+    "daily_2025-04-07",
+    "daily_2025-04-08",
+    "daily_2025-04-09",
+    "daily_2025-04-10",
+    "daily_2025-04-11",
+    "daily_2025-04-14",
+    "daily_2025-04-15",
+    "daily_2025-04-16",
+    "daily_2025-04-17",
+    "daily_2025-04-21",
+    "daily_2025-12-01",
+    "daily_2025-12-02",
+    "daily_2025-12-03",
+    "daily_2025-12-04",
+    "daily_2025-12-05",
+    "daily_2025-12-08",
+    "daily_2025-12-09",
+    "daily_2025-12-10",
+    "daily_2025-12-11",
+    "daily_2025-12-12",
+    "daily_2025-12-15",
+    "daily_2025-12-16",
+    "daily_2025-12-17",
+    "daily_2025-12-18"
+  ]
+}
