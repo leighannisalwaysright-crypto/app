@@ -1,37 +1,37 @@
 {
   "patterns": [
     {
-      "title": "Lower LLM confidence threshold to increase trade frequency",
+      "title": "Debug LLM-to-Execution Pipeline Immediately",
+      "frequency": 18,
+      "implementation": "Add structured logging at 4 checkpoints: (1) LLM approval timestamp + signal ID, (2) governor intake confirmation, (3) position-sizing output (contracts!=0 check), (4) order submission status. Implement dead-letter queue for signals that pass LLM but don't reach exchange within 2 seconds. Add daily execution funnel report showing drop-off at each stage.",
+      "impact": "high"
+    },
+    {
+      "title": "Relax Governor Thresholds for 2-Contract Signals",
       "frequency": 12,
-      "implementation": "Set LLM approval threshold to 55-60% (down from current conservative level). Add override: during eval phase, default to TAKE unless LLM confidence <50% or sees clear structural trap. Modify llm_filter.py: MIN_CONFIDENCE = 0.55, add eval_mode_bias = True flag that inverts decision logic to bias-for-execution.",
+      "implementation": "In governor config, reduce min_edge_score by 5bp for 2c trades. Allow 2 concurrent 2c positions when daily_dd > -$500. Increase daily trade cap from 2 to 4. Lower ATR floor from 15 to 12 points for 2c entries. Bypass volatility gates if LLM conviction \u226570%.",
       "impact": "high"
     },
     {
-      "title": "Diagnose and fix governor execution pipeline blocking",
+      "title": "Require Momentum Confirmation Before ORB/IB Entries",
       "frequency": 11,
-      "implementation": "Add detailed logging in governor.py between LLM approval and order submission: log timestamp, rejection_reason, rule_violated, delta_to_threshold for every approved signal that doesn't fill. Create execution_audit.json capturing llm_approved \u2192 governor_passed \u2192 order_submitted \u2192 filled states. If position_sizing returns 0, bypass on 2c signals when DD < $200.",
+      "implementation": "Add 5-minute confirmation candle rule: ORB_15m and IB_break signals must wait for first pullback (2-4 handles) after initial break, then enter on resumption/retest. For IB_break specifically, require price to close beyond IB boundary on 5m chart before triggering entry, not just wick through.",
       "impact": "high"
     },
     {
-      "title": "Delay ORB entries until after initial volatility",
-      "frequency": 8,
-      "implementation": "Add time filter to orb_15m.py: MIN_TIME_SINCE_OPEN = 20-45 minutes (test both thresholds). Block all ORB signals before 9:50 AM CT (10:50 ET on non-DST). On Thursdays specifically, extend to 10:15 AM ET minimum. Add session_time_eligible() check before LLM evaluation.",
-      "impact": "high"
-    },
-    {
-      "title": "Require momentum confirmation before ORB and IB breaks",
-      "frequency": 7,
-      "implementation": "In orb_15m.py and ib_break.py: After range break detected, wait for pullback of 5+ points, then enter on resumption (5m EMA crossover in break direction). Add BREAKOUT_CONFIRMATION_BARS = 2 (must hold break for 2 bars). Require 5m EMA(20) sloping in entry direction + price on correct side of VWAP matching bias.",
+      "title": "Skip Counter-Trend Trades in First Hour",
+      "frequency": 10,
+      "implementation": "Add pre-entry filter: if signal direction opposes first 30-min candle close (vs prior day high/low) OR overnight VWAP trend (>60% volume), skip entry until 10:30 AM CT. For ORB_15m specifically, block all entries before 10:00 AM ET. Require SPY/NQ correlation check for shorts in first 90 minutes.",
       "impact": "medium"
     },
     {
-      "title": "Add directional bias and trend alignment filters",
-      "frequency": 9,
-      "implementation": "Create trend_context.py module: check ES/NQ correlation, overnight inventory direction, and VWAP positioning. Block counter-trend entries in first 90min if: (1) overnight range direction contradicts entry, (2) SPY green while attempting NQ short, or (3) price within 5 pts of VWAP on wrong side. For continuation strategies, require price < VWAP-5 for shorts, > VWAP+5 for longs.",
-      "impact": "high"
+      "title": "Lower LLM Conviction Threshold to 55-60%",
+      "frequency": 8,
+      "implementation": "Reduce LLM bias_threshold from current ~65% to 55% for vwap_continuation and momentum strategies (keep ORB at 65%). Log all skipped signals with 50-60% conviction for 5 days, calculate hypothetical P&L. If win_rate >50% and avg_profit >$50, permanently adopt 55% threshold. Auto-take first post-9:45 AM signal regardless of LLM score.",
+      "impact": "medium"
     }
   ],
-  "meta_observation": "The core failure mode is over-filtering (LLM too conservative + governor blocking approved signals) creating sub-1 trade/day execution while legitimate setups in the 9:45-10:30 window get stopped out by premature ORB entries before volatility settles.",
+  "meta_observation": "The core issue is execution pipeline failure (approved signals not reaching market), compounded by over-filtering at governor layer and insufficient trade volume to reach profit targets at current win rates.",
   "source_days": [
     "daily_2024-02-01",
     "daily_2024-02-02",
@@ -48,6 +48,18 @@
     "daily_2024-02-19",
     "daily_2024-07-15",
     "daily_2024-07-16",
+    "daily_2024-07-17",
+    "daily_2024-07-18",
+    "daily_2024-07-19",
+    "daily_2024-07-22",
+    "daily_2024-07-23",
+    "daily_2024-07-24",
+    "daily_2024-07-25",
+    "daily_2024-07-26",
+    "daily_2024-07-29",
+    "daily_2024-07-30",
+    "daily_2024-07-31",
+    "daily_2024-08-01",
     "daily_2024-09-03",
     "daily_2025-04-01",
     "daily_2025-04-02",

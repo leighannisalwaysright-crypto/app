@@ -4,7 +4,14 @@ from .orb import ORBStrategy
 from .vwap_continuation import VWAPContinuationStrategy
 from .ib_break import IBBreakStrategy
 
+# PRODUCTION REGISTRY: vwap_continuation is the only standalone-positive strategy.
+# Others kept for research/iteration but excluded from live composite.
 REGISTRY = {
+    VWAPContinuationStrategy.name: VWAPContinuationStrategy,
+}
+
+# Research-only — accessible via REGISTRY_ALL for experimentation
+REGISTRY_ALL = {
     ORBStrategy.name: ORBStrategy,
     VWAPContinuationStrategy.name: VWAPContinuationStrategy,
     IBBreakStrategy.name: IBBreakStrategy,

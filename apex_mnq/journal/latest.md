@@ -3,20 +3,21 @@
 # EOD Review — 2025-04-21
 
 ## Day Verdict
-Dead day — LLM filter saw 30 signals, approved 8, but governor blocked all; zero execution despite being green on paper.
+Scratch day — two trades netted $1, essentially break-even after fees.
 
 ## What Worked
-- LLM filter discipline: 27% take rate shows healthy signal rejection (skipped 22 junk setups)
-- Risk preservation: stayed flat rather than forcing trades into poor conditions
+- **ORB_15m short** — clean $43 winner shows the strategy can still catch early momentum when directional
+- **LLM filter discipline** — 34% take rate (12/35 signals) kept you out of 23 potential traps, avoiding overtrading
 
 ## What Missed
-- **Critical failure**: 8 signals passed LLM (all 2c size) but got blocked by governor — investigate governor logic immediately; either vwap/trend filters are miscalibrated or position-sizing rules are broken
-- Monday typically slow, but zero execution with 8 approved setups suggests structural issue, not market conditions
+- **IB_break stop-out** — $42 loss wiped the ORB gain. IB_break fired into a reversal zone without confluence; needs tighter entry conditions or skip if counter to prevailing flow
+- **Net zero progress** — 2 trades, break-even result = wasted energy. At 1.9% to target, you need $100+ days, not coin-flip churn
 
 ## Tune for Tomorrow
-Pull logs on those 8 LLM-approved signals: identify exact governor rejection reason (trend strength? vwap distance? time filter?). If trend_strength threshold is culprit, drop minimum from current level to 60 for Tuesday's volatility. If it's time-based, allow trades 30min earlier.
+**Require IB_break alignment with 30-min VWAP slope before entry.** If price breaks IB range but VWAP is flat or opposing, skip the signal. This filters chop-zone false breaks.
 
 ## DD Status
-Headroom: $2000 (100% safe)  
-Target pace: 24 days at current $1.63/day — **unacceptable**; need $150/day avg  
-Governor malfunction is blocking path to eval target — fix tomorrow or you're dead in the water.
+- **Current cushion:** $2000 to bust
+- **Days to target at current pace:** ~2884 days (need $99/day average to hit $3K in 30 trading days)
+
+**Bottom line:** Stop trading to trade. Wait for A+ setups only.

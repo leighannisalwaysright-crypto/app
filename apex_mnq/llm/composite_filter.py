@@ -85,7 +85,7 @@ class CompositeStrategy:
 class LLMTradeFilterV2:
     """Composite-aware filter with confidence-based sizing."""
     name = "composite_llm"
-    MIN_CONFIDENCE = 0.7
+    MIN_CONFIDENCE = 0.60   # Pattern #1: lowered with structural filters compensating
 
     def __init__(self, base_strategy, min_confidence: float = MIN_CONFIDENCE,
                  use_cache: bool = True):

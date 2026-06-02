@@ -16,6 +16,7 @@ import pandas as pd
 from apex_mnq.data.schema import MNQ_TICK_SIZE
 from .base import Signal, Side, StrategyState, round_to_tick
 from .indicators import SessionVWAP, ATR, typical_price
+from .trend_context import is_counter_trend
 
 
 class VWAPContinuationStrategy:
