@@ -6,7 +6,8 @@ Build an AI-assisted auto-trading system to pass the Apex Trader Funding $50K ev
 ## Account & Compliance
 - Account: APEX-600014-01
 - Product: 50k Tradovate EOD Trail (EOD-trailing DD, forgiving)
-- Target $3,000  ·  DD $2,000 EOD  ·  Expires 2026-06-22
+- Target $3,000  ·  DD $2,000 EOD  ·  **Eval ends June 22, 2026**
+- **Today: June 1, 2026 — 21 calendar days, ~15 trading days remaining**
 - Max risk/trade $120  ·  Daily stop -$400  ·  Max 3 trades/day, 1 concurrent
 - Semi-auto only (Apex prohibits full automation) — 1-click human confirm in dashboard
 
